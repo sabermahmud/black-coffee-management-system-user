@@ -275,6 +275,9 @@ export default function OrderPage() {
                     </div>
                   </div>
                 ))}
+                <div className="w-full">
+                  <button className=" bg-[#79543A] px-4 py-2 text-white font-bold hover:bg-[#79543A] w-full rounded-lg ">Confirm Request</button>
+                </div>
               </div>
             )}
           </CardContent>

@@ -4,6 +4,7 @@ import {
   ArrowUpRight,
   ChevronRight,
   Clock,
+  Divide,
   Package,
   Plus,
   ShoppingBag,
@@ -20,6 +21,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { userDataType } from "../page";
+import Image from "next/image";
+
+interface userDataTypes {
+  userData: userDataType[];
+}
 
 const stats = [
   {
@@ -141,7 +148,9 @@ function SectionHeading({
   );
 }
 
-export default function AdminDashboard() {
+export default function AdminDashboard(userData: userDataTypes) {
+  console.log(userData.userData);
+  const users = userData.userData;
   return (
     <div className="min-h-screen bg-[#F7F5F1] p-4 sm:p-6 lg:p-8">
       {/* Dashboard Header */}
@@ -454,6 +463,114 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Team Members */}
+      <Card className="mt-6 gap-5 border-[#E7E2DC] bg-white py-5 shadow-none">
+        <CardHeader className="flex flex-row items-center justify-between px-5">
+          <div>
+            <CardTitle className="text-base font-bold text-[#111111]">
+              Team Members
+            </CardTitle>
+            <CardDescription className="mt-1">
+              Manage users and their account permissions
+            </CardDescription>
+          </div>
+
+          <Badge
+            variant="outline"
+            className="border-[#E7E2DC] bg-[#F7F5F1] text-[#79543A]"
+          >
+            {users.length} Members
+          </Badge>
+        </CardHeader>
+
+        <CardContent className="space-y-3 px-5">
+          {users.length > 0 ? (
+            users.map((user) => (
+              <div
+                key={user._id}
+                className="group flex flex-col gap-4 rounded-xl border border-[#E7E2DC] p-4 transition-all duration-200 hover:border-[#B58A68] hover:bg-[#F7F5F1]/50 sm:flex-row sm:items-center sm:justify-between"
+              >
+                {/* User Information */}
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#E7E2DC] bg-[#E7DCD1]">
+                    {user.image ? (
+                      <Image
+                        src={user.image}
+                        unoptimized
+                        alt={user.name || "User"}
+                        fill
+                        sizes="48px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-lg font-bold text-[#79543A]">
+                        {user.name?.charAt(0).toUpperCase() || "U"}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-bold text-[#111111]">
+                      {user.name}
+                    </h3>
+
+                    <p className="mt-1 truncate text-xs text-[#77736E]">
+                      {user.email}
+                    </p>
+
+                    <div className="mt-2 flex flex-wrap items-center gap-2">
+                      <Badge
+                        variant="outline"
+                        className={
+                          user.emailVerified
+                            ? "border-[#228B55]/20 bg-[#228B55]/10 text-[#228B55]"
+                            : "border-[#DC4444]/20 bg-[#DC4444]/10 text-[#DC4444]"
+                        }
+                      >
+                        {user.emailVerified ? "Verified" : "Unverified"}
+                      </Badge>
+
+                      <span className="text-[11px] text-[#77736E]">
+                        Joined{" "}
+                        {new Date(user.createdAt).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Actions */}
+                <div className="flex shrink-0 items-center gap-2 sm:justify-end">
+                  <button
+                    type="button"
+                    className="w-full rounded-lg border border-[#79543A] bg-white px-4 py-2 text-xs font-semibold text-[#79543A] transition hover:bg-[#79543A] hover:text-white sm:w-auto"
+                  >
+                    Make Admin
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E7E2DC] py-12">
+              <div className="mb-3 rounded-full bg-[#F7F5F1] p-4">
+                <Users size={24} className="text-[#79543A]" />
+              </div>
+
+              <h3 className="text-sm font-semibold text-[#111111]">
+                No team members found
+              </h3>
+
+              <p className="mt-1 text-xs text-[#77736E]">
+                Registered users will appear here.
+              </p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Inventory Alert */}
       <Card className="mt-6 gap-4 border-[#E7E2DC] bg-white py-5 shadow-none">

@@ -1,9 +1,16 @@
+
 "use client";
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
-import { ChevronLeft, ChevronRight, Package, ShoppingBag, ShoppingCart } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Package,
+  ShoppingBag,
+  ShoppingCart,
+} from "lucide-react";
 import { Button } from "@base-ui/react";
 
 export interface Product {
@@ -40,10 +47,7 @@ const categoryNames: Record<string, string> = {
 
 function formatPrice(price?: number | string) {
   const value = Number(price);
-
-  if (!Number.isFinite(value)) return "0.00";
-
-  return value.toFixed(2);
+  return Number.isFinite(value) ? value.toFixed(2) : "0.00";
 }
 
 function ProductCard({ product }: { product: Product }) {
@@ -52,7 +56,7 @@ function ProductCard({ product }: { product: Product }) {
   const totalPieces = packageQuantity * pieceQuantity;
 
   return (
-    <article className="group w-[260px] shrink-0 overflow-hidden rounded-xl border border-[#E7E2DC] bg-white snap-start transition-shadow hover:shadow-md sm:w-[280px]">
+    <article className="group w-[260px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#E7E2DC] bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-lg sm:w-[280px]">
       <Link href={`/products/${product._id}`}>
         <div className="relative aspect-[4/3] overflow-hidden bg-[#F7F5F1]">
           {product.imageUrl ? (
@@ -62,7 +66,7 @@ function ProductCard({ product }: { product: Product }) {
               fill
               unoptimized
               sizes="280px"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full items-center justify-center">
@@ -113,34 +117,81 @@ function ProductCard({ product }: { product: Product }) {
           </span>
         </div>
 
-        <p className="text-xs text-[#77736E]">Total pieces: {totalPieces}</p>
+        <p className="text-xs text-[#77736E]">
+          Total pieces: {totalPieces}
+        </p>
       </div>
-      <div>
-        {/* Order Button */}
+
+      <div className="px-4 pb-4">
         <Button
           type="button"
-          className="flex items-center justify-center gap-2 mt-5 h-11 w-full bg-[#79543A] font-semibold text-white transition-colors hover:bg-[#5F402D]"
+          className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#79543A] font-semibold text-white transition-all duration-200 hover:bg-[#5F402D] active:scale-[0.98]"
         >
           <ShoppingCart size={17} />
           Add To Order List
         </Button>
-        {/*  */}
       </div>
     </article>
   );
 }
 
-export default function ProductCarousel({ products }: ProductCarouselProps) {
+export default function ProductCarousel({
+  products,
+}: ProductCarouselProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const scroll = (direction: "left" | "right") => {
-    if (!scrollRef.current) return;
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
 
-    scrollRef.current.scrollBy({
-      left: direction === "left" ? -600 : 600,
+  const updateScrollButtons = useCallback(() => {
+    const element = scrollRef.current;
+
+    if (!element) return;
+
+    setCanScrollLeft(element.scrollLeft > 2);
+
+    setCanScrollRight(
+      element.scrollLeft + element.clientWidth <
+        element.scrollWidth - 2
+    );
+  }, []);
+
+  const scroll = (direction: "left" | "right") => {
+    const element = scrollRef.current;
+
+    if (!element) return;
+
+    const firstCard = element.querySelector<HTMLElement>("article");
+    const cardWidth = firstCard?.offsetWidth ?? 280;
+
+    const distance = cardWidth + 16;
+
+    element.scrollBy({
+      left: direction === "left" ? -distance : distance,
       behavior: "smooth",
     });
   };
+
+  useEffect(() => {
+    const element = scrollRef.current;
+
+    if (!element) return;
+
+    updateScrollButtons();
+
+    element.addEventListener("scroll", updateScrollButtons, {
+      passive: true,
+    });
+
+    const resizeObserver = new ResizeObserver(updateScrollButtons);
+
+    resizeObserver.observe(element);
+
+    return () => {
+      element.removeEventListener("scroll", updateScrollButtons);
+      resizeObserver.disconnect();
+    };
+  }, [products, updateScrollButtons]);
 
   if (!products.length) {
     return (
@@ -155,33 +206,59 @@ export default function ProductCarousel({ products }: ProductCarouselProps) {
 
   return (
     <div className="relative">
-      <div className="mb-4 flex justify-end gap-2">
-        <button
-          type="button"
-          onClick={() => scroll("left")}
-          aria-label="Scroll products left"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E2DC] bg-white text-[#79543A] transition hover:bg-[#79543A] hover:text-white"
-        >
-          <ChevronLeft size={20} />
-        </button>
+      {/* Navigation */}
+      <div className="mb-4 flex items-center justify-between">
+        <p className="text-sm text-[#77736E]">
+          {products.length} products
+        </p>
 
-        <button
-          type="button"
-          onClick={() => scroll("right")}
-          aria-label="Scroll products right"
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E7E2DC] bg-white text-[#79543A] transition hover:bg-[#79543A] hover:text-white"
-        >
-          <ChevronRight size={20} />
-        </button>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => scroll("left")}
+            disabled={!canScrollLeft}
+            aria-label="Scroll products left"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E7E2DC] bg-white text-[#79543A] shadow-sm transition-all duration-200 hover:border-[#79543A] hover:bg-[#79543A] hover:text-white hover:shadow-md disabled:pointer-events-none disabled:opacity-30"
+          >
+            <ChevronLeft size={20} />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => scroll("right")}
+            disabled={!canScrollRight}
+            aria-label="Scroll products right"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-[#E7E2DC] bg-white text-[#79543A] shadow-sm transition-all duration-200 hover:border-[#79543A] hover:bg-[#79543A] hover:text-white hover:shadow-md disabled:pointer-events-none disabled:opacity-30"
+          >
+            <ChevronRight size={20} />
+          </button>
+        </div>
       </div>
 
-      <div
-        ref={scrollRef}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 [scrollbar-width:thin] [scrollbar-color:#B8ADA3_#F7F5F1]"
-      >
-        {products.map((product) => (
-          <ProductCard key={product._id} product={product} />
-        ))}
+      {/* Carousel */}
+      <div className="relative">
+        {/* Left gradient */}
+        <div
+          className={`pointer-events-none absolute bottom-0 left-0 top-0 z-10 w-8 bg-gradient-to-r from-[#F7F5F1] to-transparent transition-opacity duration-300 ${
+            canScrollLeft ? "opacity-100" : "opacity-0"
+          }`}
+        />
+
+        <div
+          ref={scrollRef}
+          className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {products.map((product) => (
+            <ProductCard key={product._id} product={product} />
+          ))}
+        </div>
+
+        {/* Right gradient */}
+        <div
+          className={`pointer-events-none absolute bottom-0 right-0 top-0 z-10 w-8 bg-linear-to-l from-[#F7F5F1] to-transparent transition-opacity duration-300 ${
+            canScrollRight ? "opacity-100" : "opacity-0"
+          }`}
+        />
       </div>
     </div>
   );
