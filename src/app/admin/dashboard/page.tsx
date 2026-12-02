@@ -60,11 +60,6 @@ export default function AdminDashboard({ userData = [] }: UserDataTypes) {
             <h1 className="text-3xl font-bold tracking-tight text-[#111111] sm:text-4xl">
               Dashboard
             </h1>
-
-            <p className="mt-2 max-w-lg text-sm leading-6 text-[#77736E]">
-              Welcome back! Manage your team and keep your store operations
-              running smoothly.
-            </p>
           </div>
 
           <div className="flex flex-wrap gap-2">
