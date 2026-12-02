@@ -1,19 +1,24 @@
+
 import {
   AlertTriangle,
   ArrowDownRight,
   ArrowUpRight,
   ChevronRight,
   Clock,
-  Divide,
   Package,
   Plus,
   ShoppingBag,
   Store,
   TrendingUp,
+  Users,
   Wallet,
 } from "lucide-react";
+
 import Link from "next/link";
+import Image from "next/image";
+
 import { Badge } from "@/components/ui/badge";
+
 import {
   Card,
   CardContent,
@@ -21,11 +26,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
 import { userDataType } from "../page";
-import Image from "next/image";
 
 interface userDataTypes {
-  userData: userDataType[];
+  userData?: userDataType[];
 }
 
 const stats = [
@@ -109,15 +114,30 @@ const orders = [
 ];
 
 const topProducts = [
-  { name: "Spanish Latte", category: "Coffee", sold: 320, percentage: 90 },
-  { name: "Cappuccino", category: "Coffee", sold: 280, percentage: 78 },
+  {
+    name: "Spanish Latte",
+    category: "Coffee",
+    sold: 320,
+    percentage: 90,
+  },
+  {
+    name: "Cappuccino",
+    category: "Coffee",
+    sold: 280,
+    percentage: 78,
+  },
   {
     name: "Iced Americano",
     category: "Cold Coffee",
     sold: 210,
     percentage: 62,
   },
-  { name: "Caramel Macchiato", category: "Coffee", sold: 180, percentage: 45 },
+  {
+    name: "Caramel Macchiato",
+    category: "Coffee",
+    sold: 180,
+    percentage: 45,
+  },
 ];
 
 function SectionHeading({
@@ -132,8 +152,13 @@ function SectionHeading({
   return (
     <div className="flex items-center justify-between gap-3">
       <div>
-        <h2 className="text-base font-bold text-[#111111]">{title}</h2>
-        <p className="mt-1 text-xs text-[#77736E]">{description}</p>
+        <h2 className="text-base font-bold text-[#111111]">
+          {title}
+        </h2>
+
+        <p className="mt-1 text-xs text-[#77736E]">
+          {description}
+        </p>
       </div>
 
       {href && (
@@ -148,12 +173,16 @@ function SectionHeading({
   );
 }
 
-export default function AdminDashboard(userData: userDataTypes) {
-  console.log(userData.userData);
-  const users = userData.userData;
+export default function AdminDashboard({
+  userData = [],
+}: userDataTypes) {
+  const users = userData;
+
   return (
     <div className="min-h-screen bg-[#F7F5F1] p-4 sm:p-6 lg:p-8">
+
       {/* Dashboard Header */}
+
       <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <p className="text-sm font-medium text-[#79543A]">
@@ -188,7 +217,121 @@ export default function AdminDashboard(userData: userDataTypes) {
         </div>
       </div>
 
+      {/* Team Members */}
+
+      <div className="mb-7">
+        <Card className="mt-6 gap-5 border-[#E7E2DC] bg-white py-5 shadow-none">
+          <CardHeader className="flex flex-row items-center justify-between px-5">
+            <div>
+              <CardTitle className="text-base font-bold text-[#111111]">
+                Team Members
+              </CardTitle>
+
+              <CardDescription className="mt-1">
+                Manage users and their account permissions
+              </CardDescription>
+            </div>
+
+            <Badge
+              variant="outline"
+              className="border-[#E7E2DC] bg-[#F7F5F1] text-[#79543A]"
+            >
+              {users.length} Members
+            </Badge>
+          </CardHeader>
+
+          <CardContent className="space-y-3 px-5">
+            {users.length > 0 ? (
+              users.map((user) => (
+                <div
+                  key={user._id}
+                  className="group flex flex-col gap-4 rounded-xl border border-[#E7E2DC] p-4 transition-all duration-200 hover:border-[#B58A68] hover:bg-[#F7F5F1]/50 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#E7E2DC] bg-[#E7DCD1]">
+                      {user.image ? (
+                        <Image
+                          src={user.image}
+                          unoptimized
+                          alt={user.name || "User"}
+                          fill
+                          sizes="48px"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-lg font-bold text-[#79543A]">
+                          {user.name?.charAt(0).toUpperCase() || "U"}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="min-w-0">
+                      <h3 className="truncate text-sm font-bold text-[#111111]">
+                        {user.name}
+                      </h3>
+
+                      <p className="mt-1 truncate text-xs text-[#77736E]">
+                        {user.email}
+                      </p>
+
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <Badge
+                          variant="outline"
+                          className={
+                            user.emailVerified
+                              ? "border-[#228B55]/20 bg-[#228B55]/10 text-[#228B55]"
+                              : "border-[#DC4444]/20 bg-[#DC4444]/10 text-[#DC4444]"
+                          }
+                        >
+                          {user.emailVerified ? "Verified" : "Unverified"}
+                        </Badge>
+
+                        <span className="text-[11px] text-[#77736E]">
+                          Joined{" "}
+                          {new Date(user.createdAt).toLocaleDateString(
+                            "en-US",
+                            {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            }
+                          )}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2 sm:justify-end">
+                    <button
+                      type="button"
+                      className="w-full rounded-lg border border-[#79543A] bg-white px-4 py-2 text-xs font-semibold text-[#79543A] transition hover:bg-[#79543A] hover:text-white sm:w-auto"
+                    >
+                      Make Admin
+                    </button>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E7E2DC] py-12">
+                <div className="mb-3 rounded-full bg-[#F7F5F1] p-4">
+                  <Users size={24} className="text-[#79543A]" />
+                </div>
+
+                <h3 className="text-sm font-semibold text-[#111111]">
+                  No team members found
+                </h3>
+
+                <p className="mt-1 text-xs text-[#77736E]">
+                  Registered users will appear here.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Statistics */}
+
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
@@ -218,7 +361,9 @@ export default function AdminDashboard(userData: userDataTypes) {
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <span
                     className={`inline-flex items-center gap-1 text-xs font-semibold ${
-                      stat.positive ? "text-[#228B55]" : "text-[#DC4444]"
+                      stat.positive
+                        ? "text-[#228B55]"
+                        : "text-[#DC4444]"
                     }`}
                   >
                     {stat.positive ? (
@@ -226,6 +371,7 @@ export default function AdminDashboard(userData: userDataTypes) {
                     ) : (
                       <ArrowDownRight size={14} />
                     )}
+
                     {stat.change}
                   </span>
 
@@ -240,14 +386,15 @@ export default function AdminDashboard(userData: userDataTypes) {
       </div>
 
       {/* Sales Chart and Quick Summary */}
+
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-        {/* Weekly Sales */}
         <Card className="gap-5 border-[#E7E2DC] bg-white py-5 shadow-none xl:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between px-5">
             <div>
               <CardTitle className="text-base font-bold text-[#111111]">
                 Sales Overview
               </CardTitle>
+
               <CardDescription className="mt-1">
                 Your weekly revenue performance
               </CardDescription>
@@ -266,6 +413,7 @@ export default function AdminDashboard(userData: userDataTypes) {
               <h3 className="text-3xl font-bold text-[#111111]">
                 SAR 4,280.00
               </h3>
+
               <p className="mt-1 flex items-center gap-1 text-xs font-medium text-[#228B55]">
                 <TrendingUp size={14} />
                 12.5% increase this week
@@ -289,7 +437,9 @@ export default function AdminDashboard(userData: userDataTypes) {
                     />
                   </div>
 
-                  <span className="text-xs text-[#77736E]">{item.day}</span>
+                  <span className="text-xs text-[#77736E]">
+                    {item.day}
+                  </span>
                 </div>
               ))}
             </div>
@@ -297,12 +447,16 @@ export default function AdminDashboard(userData: userDataTypes) {
         </Card>
 
         {/* Quick Summary */}
+
         <Card className="gap-5 border-[#E7E2DC] bg-white py-5 shadow-none">
           <CardHeader className="px-5">
             <CardTitle className="text-base font-bold text-[#111111]">
               Store Summary
             </CardTitle>
-            <CardDescription>Today's store performance</CardDescription>
+
+            <CardDescription>
+              Today's store performance
+            </CardDescription>
           </CardHeader>
 
           <CardContent className="space-y-5 px-5">
@@ -311,9 +465,15 @@ export default function AdminDashboard(userData: userDataTypes) {
                 <div className="rounded-lg bg-[#F7F5F1] p-2.5 text-[#79543A]">
                   <Wallet size={19} />
                 </div>
-                <span className="text-sm text-[#77736E]">Today's Sales</span>
+
+                <span className="text-sm text-[#77736E]">
+                  Today's Sales
+                </span>
               </div>
-              <span className="font-bold text-[#111111]">SAR 850</span>
+
+              <span className="font-bold text-[#111111]">
+                SAR 850
+              </span>
             </div>
 
             <div className="flex items-center justify-between">
@@ -321,9 +481,15 @@ export default function AdminDashboard(userData: userDataTypes) {
                 <div className="rounded-lg bg-[#F7F5F1] p-2.5 text-[#79543A]">
                   <ShoppingBag size={19} />
                 </div>
-                <span className="text-sm text-[#77736E]">Today's Orders</span>
+
+                <span className="text-sm text-[#77736E]">
+                  Today's Orders
+                </span>
               </div>
-              <span className="font-bold text-[#111111]">64</span>
+
+              <span className="font-bold text-[#111111]">
+                64
+              </span>
             </div>
 
             <div className="flex items-center justify-between">
@@ -331,9 +497,15 @@ export default function AdminDashboard(userData: userDataTypes) {
                 <div className="rounded-lg bg-[#F7F5F1] p-2.5 text-[#79543A]">
                   <Clock size={19} />
                 </div>
-                <span className="text-sm text-[#77736E]">Pending Orders</span>
+
+                <span className="text-sm text-[#77736E]">
+                  Pending Orders
+                </span>
               </div>
-              <span className="font-bold text-[#DC4444]">08</span>
+
+              <span className="font-bold text-[#DC4444]">
+                08
+              </span>
             </div>
 
             <div className="border-t border-[#E7E2DC] pt-4">
@@ -349,8 +521,8 @@ export default function AdminDashboard(userData: userDataTypes) {
       </div>
 
       {/* Recent Orders and Best Sellers */}
+
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
-        {/* Recent Orders */}
         <Card className="min-w-0 gap-4 border-[#E7E2DC] bg-white py-5 shadow-none xl:col-span-2">
           <CardHeader className="px-5">
             <SectionHeading
@@ -381,6 +553,7 @@ export default function AdminDashboard(userData: userDataTypes) {
                     >
                       <td className="py-4 font-semibold text-[#79543A]">
                         {order.id}
+
                         <p className="mt-1 text-[11px] font-normal text-[#77736E]">
                           {order.date}
                         </p>
@@ -390,7 +563,9 @@ export default function AdminDashboard(userData: userDataTypes) {
                         {order.customer}
                       </td>
 
-                      <td className="py-4 text-[#77736E]">{order.product}</td>
+                      <td className="py-4 text-[#77736E]">
+                        {order.product}
+                      </td>
 
                       <td className="py-4 font-semibold text-[#111111]">
                         {order.amount}
@@ -419,6 +594,7 @@ export default function AdminDashboard(userData: userDataTypes) {
         </Card>
 
         {/* Best Selling Products */}
+
         <Card className="gap-5 border-[#E7E2DC] bg-white py-5 shadow-none">
           <CardHeader className="px-5">
             <SectionHeading
@@ -441,6 +617,7 @@ export default function AdminDashboard(userData: userDataTypes) {
                       <p className="text-sm font-semibold text-[#292929]">
                         {product.name}
                       </p>
+
                       <p className="text-xs text-[#77736E]">
                         {product.category}
                       </p>
@@ -455,7 +632,9 @@ export default function AdminDashboard(userData: userDataTypes) {
                 <div className="h-1.5 overflow-hidden rounded-full bg-[#F0EDE8]">
                   <div
                     className="h-full rounded-full bg-[#79543A]"
-                    style={{ width: `${product.percentage}%` }}
+                    style={{
+                      width: `${product.percentage}%`,
+                    }}
                   />
                 </div>
               </div>
@@ -464,115 +643,8 @@ export default function AdminDashboard(userData: userDataTypes) {
         </Card>
       </div>
 
-      {/* Team Members */}
-      <Card className="mt-6 gap-5 border-[#E7E2DC] bg-white py-5 shadow-none">
-        <CardHeader className="flex flex-row items-center justify-between px-5">
-          <div>
-            <CardTitle className="text-base font-bold text-[#111111]">
-              Team Members
-            </CardTitle>
-            <CardDescription className="mt-1">
-              Manage users and their account permissions
-            </CardDescription>
-          </div>
-
-          <Badge
-            variant="outline"
-            className="border-[#E7E2DC] bg-[#F7F5F1] text-[#79543A]"
-          >
-            {users.length} Members
-          </Badge>
-        </CardHeader>
-
-        <CardContent className="space-y-3 px-5">
-          {users.length > 0 ? (
-            users.map((user) => (
-              <div
-                key={user._id}
-                className="group flex flex-col gap-4 rounded-xl border border-[#E7E2DC] p-4 transition-all duration-200 hover:border-[#B58A68] hover:bg-[#F7F5F1]/50 sm:flex-row sm:items-center sm:justify-between"
-              >
-                {/* User Information */}
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#E7E2DC] bg-[#E7DCD1]">
-                    {user.image ? (
-                      <Image
-                        src={user.image}
-                        unoptimized
-                        alt={user.name || "User"}
-                        fill
-                        sizes="48px"
-                        className="object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center text-lg font-bold text-[#79543A]">
-                        {user.name?.charAt(0).toUpperCase() || "U"}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="min-w-0">
-                    <h3 className="truncate text-sm font-bold text-[#111111]">
-                      {user.name}
-                    </h3>
-
-                    <p className="mt-1 truncate text-xs text-[#77736E]">
-                      {user.email}
-                    </p>
-
-                    <div className="mt-2 flex flex-wrap items-center gap-2">
-                      <Badge
-                        variant="outline"
-                        className={
-                          user.emailVerified
-                            ? "border-[#228B55]/20 bg-[#228B55]/10 text-[#228B55]"
-                            : "border-[#DC4444]/20 bg-[#DC4444]/10 text-[#DC4444]"
-                        }
-                      >
-                        {user.emailVerified ? "Verified" : "Unverified"}
-                      </Badge>
-
-                      <span className="text-[11px] text-[#77736E]">
-                        Joined{" "}
-                        {new Date(user.createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex shrink-0 items-center gap-2 sm:justify-end">
-                  <button
-                    type="button"
-                    className="w-full rounded-lg border border-[#79543A] bg-white px-4 py-2 text-xs font-semibold text-[#79543A] transition hover:bg-[#79543A] hover:text-white sm:w-auto"
-                  >
-                    Make Admin
-                  </button>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[#E7E2DC] py-12">
-              <div className="mb-3 rounded-full bg-[#F7F5F1] p-4">
-                <Users size={24} className="text-[#79543A]" />
-              </div>
-
-              <h3 className="text-sm font-semibold text-[#111111]">
-                No team members found
-              </h3>
-
-              <p className="mt-1 text-xs text-[#77736E]">
-                Registered users will appear here.
-              </p>
-            </div>
-          )}
-        </CardContent>
-      </Card>
-
       {/* Inventory Alert */}
+
       <Card className="mt-6 gap-4 border-[#E7E2DC] bg-white py-5 shadow-none">
         <CardContent className="flex flex-col gap-4 px-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
@@ -584,6 +656,7 @@ export default function AdminDashboard(userData: userDataTypes) {
               <h3 className="font-bold text-[#111111]">
                 Inventory Attention Required
               </h3>
+
               <p className="mt-1 text-sm text-[#77736E]">
                 4 products are running low on stock. Check your inventory.
               </p>
@@ -598,6 +671,7 @@ export default function AdminDashboard(userData: userDataTypes) {
           </Link>
         </CardContent>
       </Card>
+
     </div>
   );
 }
