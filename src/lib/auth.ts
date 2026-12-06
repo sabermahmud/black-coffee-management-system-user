@@ -1,5 +1,4 @@
-
-import { dash } from "@better-auth/infra";
+import { dash, sendEmail } from "@better-auth/infra";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
@@ -15,23 +14,37 @@ const db = client.db("black-coffee-store");
 
 const apiKey = process.env.BETTER_AUTH_API_KEY;
 
-console.log("Dash API Key exists:", Boolean(apiKey));
-console.log("Dash API Key length:", apiKey?.length);
-
 export const auth = betterAuth({
   plugins: [
-  dash({
-    apiKey,
-  }),
-],
+    dash({
+      apiKey,
+    }),
+  ],
 
   emailAndPassword: {
     enabled: true,
+    requireEmailVerification: true,
   },
 
   emailVerification: {
-    sendVerificationEmail: async ({ user, url }) => {
-      // Email provider integration will go here
+    sendOnSignUp: true,
+    sendOnSignIn: true,
+
+    async sendVerificationEmail({ user, url }) {
+      const result = await sendEmail({
+        template: "verify-email",
+        to: user.email,
+        variables: {
+          verificationUrl: url,
+          userEmail: user.email,
+          userName: user.name,
+          appName: "Black Coffee",
+        },
+      });
+
+      if (!result.success) {
+        console.error("Verification email failed:", result.error);
+      }
     },
   },
 
