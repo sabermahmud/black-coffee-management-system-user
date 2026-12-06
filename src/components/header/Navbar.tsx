@@ -27,6 +27,9 @@ const navLinks = [
   { name: "Branches", href: "/branches", icon: Building2 },
 ];
 
+
+
+
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
