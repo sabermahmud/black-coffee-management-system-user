@@ -347,8 +347,7 @@ export default function AdminDashboard({
                       {/* Assign Role */}
                       <button
                         type="button"
-                        onClick={() => handleAssignRole(user._id)}
-                        
+                        onClick={() => handleAssignRole(user._id)}                       
                         className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-2 rounded-lg bg-[#79543A] px-4 text-xs font-semibold text-white transition-all duration-200 hover:bg-[#62432F] active:scale-[0.98] sm:w-auto"
                       >
                         {isAssigning ? (

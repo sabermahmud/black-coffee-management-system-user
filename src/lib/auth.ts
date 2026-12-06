@@ -1,3 +1,4 @@
+import { dash } from "@better-auth/infra";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
@@ -12,6 +13,9 @@ const client = new MongoClient(uri);
 const db = client.db("black-coffee-store");
 
 export const auth = betterAuth({
+  plugins:[
+    dash()
+  ],
   emailAndPassword: {
     enabled: true,
   },
