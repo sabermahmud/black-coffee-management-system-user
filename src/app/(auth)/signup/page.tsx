@@ -396,7 +396,7 @@ export default function SignupPage() {
                   <Label htmlFor="profileImage" className="text-[#403B33]">
                     Profile Image
                     <span className="ml-1 text-xs text-[#A49A8C]">
-                      (Optional)
+                      (Required)
                     </span>
                   </Label>
 
@@ -440,6 +440,7 @@ export default function SignupPage() {
                         id="profileImage"
                         type="file"
                         accept="image/*"
+                        required
                         onChange={handleImageChange}
                         disabled={loading}
                         className="hidden"
