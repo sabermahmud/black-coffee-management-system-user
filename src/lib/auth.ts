@@ -13,10 +13,15 @@ if (!uri) {
 const client = new MongoClient(uri);
 const db = client.db("black-coffee-store");
 
+const apiKey = process.env.BETTER_AUTH_API_KEY;
+
+console.log("Dash API Key exists:", Boolean(apiKey));
+console.log("Dash API Key length:", apiKey?.length);
+
 export const auth = betterAuth({
   plugins: [
   dash({
-    apiKey: process.env.BETTER_AUTH_API_KEY,
+    apiKey,
   }),
 ],
 
